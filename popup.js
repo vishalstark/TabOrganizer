@@ -18,15 +18,21 @@ async function rearrangeTabs(createGroups) {
     // Get all tabs in current window
     const tabs = await chrome.tabs.query({ windowId: currentWindow.id });
     
-    // Extract domain + first path segment from URL
+    // Extract domain + first path segment from URL (only for specific domains)
     function getDomain(url) {
       try {
         const urlObj = new URL(url);
         const hostname = urlObj.hostname;
         const pathParts = urlObj.pathname.split('/').filter(p => p.length > 0);
         
-        // If there's a path segment, include the first one
-        if (pathParts.length > 0) {
+        // Domains where we want to separate by first path segment
+        const splitByPath = [
+          'google.com',
+          'www.google.com'
+        ];
+        
+        // If this is a domain we want to split by path, include first path segment
+        if (splitByPath.includes(hostname) && pathParts.length > 0) {
           return `${hostname}/${pathParts[0]}`;
         }
         
